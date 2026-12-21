@@ -92,12 +92,11 @@ public class DeleteTests : SliceFixture
         );
 
         var article = await ArticleHelpers.CreateArticle(this, createArticleCmd);
-        var dbArticle =
-            await ExecuteDbContextAsync(db =>
-                db.Articles.Include(a => a.ArticleTags)
-                    .Where(d => d.Slug == article.Slug)
-                    .SingleOrDefaultAsync()
-            ) ?? throw new InvalidOperationException();
+        var dbArticle = await ExecuteDbContextAsync(db =>
+            db.Articles.Include(a => a.ArticleTags)
+                .Where(d => d.Slug == article.Slug)
+                .SingleOrDefaultAsync()
+        ) ?? throw new InvalidOperationException();
 
         var articleId = dbArticle.ArticleId;
         var slug = dbArticle.Slug;

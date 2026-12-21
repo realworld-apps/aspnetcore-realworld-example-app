@@ -15,7 +15,7 @@
 - Restore packages with lock files enabled. Restore updates to `packages.lock.json` files should be included when dependencies change.
 - The build enforces locked restore. CI passes `--check-format` to the build runner to check formatting without rewriting files.
 - Nullable reference types, recommended analyzers, code-style checks, and warnings-as-errors are enabled in `Directory.Build.props`.
-- CSharpier `1.3.0` is the repository formatter. The repository uses four-space indentation, file-scoped namespaces, `var`, explicit accessibility modifiers, and sorted `System` usings.
+- Use the CSharpier version pinned in `.config/dotnet-tools.json` through the build targets below. The repository uses four-space indentation, file-scoped namespaces, `var`, explicit accessibility modifiers, and sorted `System` usings.
 
 ## Validation
 

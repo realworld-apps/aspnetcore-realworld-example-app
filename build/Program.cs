@@ -14,70 +14,53 @@ const string Publish = "publish";
 var checkFormat = args.Contains("--check-format", StringComparer.Ordinal);
 args = [.. args.Where(x => x != "--check-format")];
 
-Target(
-    Clean,
-    ["publish", "**/bin", "**/obj"],
-    dir =>
+Target(Clean, ["publish", "**/bin", "**/obj"], dir =>
+{
+    IEnumerable<string> GetDirectories(string d) => Glob.Directories(".", d);
+
+    void RemoveDirectory(string d)
     {
-        IEnumerable<string> GetDirectories(string d) => Glob.Directories(".", d);
-
-        void RemoveDirectory(string d)
+        if (Directory.Exists(d))
         {
-            if (Directory.Exists(d))
-            {
-                Console.WriteLine($"Cleaning {d}");
-                Directory.Delete(d, true);
-            }
-        }
-
-        foreach (var d in GetDirectories(dir))
-        {
-            RemoveDirectory(d);
+            Console.WriteLine($"Cleaning {d}");
+            Directory.Delete(d, true);
         }
     }
-);
 
-Target(
-    Format,
-    () =>
+    foreach (var d in GetDirectories(dir))
     {
-        Run("dotnet", "tool restore");
-        Run("dotnet", checkFormat ? "csharpier check ." : "csharpier format .");
+        RemoveDirectory(d);
     }
+});
+
+Target(Format, () =>
+{
+    Run("dotnet", "tool restore");
+    var command = checkFormat ? "check" : "format";
+    Run("dotnet", $"tool run csharpier -- {command} .");
+});
+
+Target(Build, [Format], () =>
+    Run("dotnet", "build Conduit.slnx -c Release -p:RestoreLockedMode=true")
 );
 
-Target(
-    Build,
-    [Format],
-    () => Run("dotnet", "build Conduit.slnx -c Release -p:RestoreLockedMode=true")
-);
+Target(Test, [Build], () =>
+{
+    IEnumerable<string> GetFiles(string d) => Glob.Files(".", d);
 
-Target(
-    Test,
-    [Build],
-    () =>
+    foreach (var file in GetFiles("tests/**/*.csproj"))
     {
-        IEnumerable<string> GetFiles(string d) => Glob.Files(".", d);
-
-        foreach (var file in GetFiles("tests/**/*.csproj"))
-        {
-            Run("dotnet", $"test {file} -c Release --no-restore --no-build --verbosity=normal");
-        }
+        Run("dotnet", $"test {file} -c Release --no-restore --no-build --verbosity=normal");
     }
-);
+});
 
-Target(
-    Publish,
-    [Test],
-    ["src/Conduit"],
-    project =>
-    {
-        Run(
-            "dotnet",
-            $"publish {project} -c Release -f net10.0 -o ./publish --no-restore --no-build --verbosity=normal"
-        );
-    }
-);
+Target(Publish, [Test], ["src/Conduit"], project =>
+{
+    Run(
+        "dotnet",
+        $"publish {project} -c Release -f net10.0 -o ./publish --no-restore --no-build --verbosity=normal"
+    );
+});
 
 Target("default", [Publish], () => Console.WriteLine("Done!"));
 await RunTargetsAndExitAsync(args);

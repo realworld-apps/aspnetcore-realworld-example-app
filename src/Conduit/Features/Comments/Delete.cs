@@ -24,15 +24,13 @@ public class Delete
     {
         public async ValueTask<Unit> Handle(Command message, CancellationToken cancellationToken)
         {
-            var article =
-                await context
-                    .Articles.Include(x => x.Comments)
-                        .ThenInclude(x => x.Author)
-                    .FirstOrDefaultAsync(x => x.Slug == message.Slug, cancellationToken)
+            var article = await context
+                .Articles.Include(x => x.Comments)
+                    .ThenInclude(x => x.Author)
+                .FirstOrDefaultAsync(x => x.Slug == message.Slug, cancellationToken)
                 ?? throw new RestException(HttpStatusCode.NotFound, "article", Constants.NOT_FOUND);
 
-            var comment =
-                article.Comments.FirstOrDefault(x => x.CommentId == message.Id)
+            var comment = article.Comments.FirstOrDefault(x => x.CommentId == message.Id)
                 ?? throw new RestException(HttpStatusCode.NotFound, "comment", Constants.NOT_FOUND);
 
             if (comment.Author?.PersonId != currentUserAccessor.GetCurrentPersonId())
