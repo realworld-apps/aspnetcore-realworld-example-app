@@ -29,12 +29,10 @@ public static class ServicesExtensions
         IConfiguration configuration
     )
     {
-        var provider =
-            configuration["Database:Provider"]
+        var provider = configuration["Database:Provider"]
             ?? configuration["Conduit_DatabaseProvider"]
             ?? "sqlite";
-        var connection =
-            configuration.GetConnectionString("Conduit")
+        var connection = configuration.GetConnectionString("Conduit")
             ?? configuration["Conduit_ConnectionString"];
         switch (provider.Trim().ToLowerInvariant())
         {

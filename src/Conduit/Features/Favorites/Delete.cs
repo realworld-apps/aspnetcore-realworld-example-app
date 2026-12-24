@@ -27,12 +27,10 @@ public class Delete
             CancellationToken cancellationToken
         )
         {
-            var article =
-                await context.Articles.FirstOrDefaultAsync(
-                    x => x.Slug == message.Slug,
-                    cancellationToken
-                )
-                ?? throw new RestException(HttpStatusCode.NotFound, "article", Constants.NOT_FOUND);
+            var article = await context.Articles.FirstOrDefaultAsync(
+                x => x.Slug == message.Slug,
+                cancellationToken
+            ) ?? throw new RestException(HttpStatusCode.NotFound, "article", Constants.NOT_FOUND);
 
             var person = await context.Persons.FirstOrDefaultAsync(
                 x => x.PersonId == currentUserAccessor.GetCurrentPersonId(),

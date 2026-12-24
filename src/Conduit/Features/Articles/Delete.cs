@@ -23,10 +23,9 @@ public class Delete
     {
         public async ValueTask<Unit> Handle(Command message, CancellationToken cancellationToken)
         {
-            var article =
-                await context
-                    .Articles.Include(x => x.Author)
-                    .FirstOrDefaultAsync(x => x.Slug == message.Slug, cancellationToken)
+            var article = await context
+                .Articles.Include(x => x.Author)
+                .FirstOrDefaultAsync(x => x.Slug == message.Slug, cancellationToken)
                 ?? throw new RestException(HttpStatusCode.NotFound, "article", Constants.NOT_FOUND);
 
             if (article.Author?.PersonId != currentUserAccessor.GetCurrentPersonId())
