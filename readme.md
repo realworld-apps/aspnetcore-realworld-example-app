@@ -30,7 +30,7 @@ The basic architecture is based on this reference architecture: [ContosoUniversi
 ## Getting started
 
 Install the .NET SDK specified in [`global.json`](global.json), currently `10.0.405`.
-`rollForward: latestFeature` allows newer .NET 10 feature bands and patches; CI reads this file too.
+Local builds and CI use stable .NET 10 SDKs only. `rollForward: latestFeature` allows newer .NET 10 feature bands and patches. Dependabot skips major upgrades for the .NET toolchain, framework packages and Docker images.
 
 To start locally on a fresh SQLite database:
 
